@@ -2,6 +2,8 @@
 
 [English](README.md) · [源码与校验](src/README.md) · [功能指南](docs/FEATURES.zh-CN.md) · [权限与隐私](docs/PERMISSIONS_AND_PRIVACY.zh-CN.md)
 
+**[下载 Windows x64 安装包](https://github.com/tianyangzhou27-bot/SysMonitor/releases/tag/v0.1.0-acrylic)** · [安装包构建说明](installer/README.md)
+
 SysMonitor 是一款中文 Windows 桌面监控工具，可在主窗口和任务栏查看硬件负载、网络、帧时间和性能历史，支持阈值告警与 CSV 导出。
 
 这个分支保留 **0.1.0 原始压缩包** 和 **窗口毛玻璃修复版**。需要仅本地模式、Telegram 提醒或独立进程管理窗口时，请查看 [main 分支](https://github.com/tianyangzhou27-bot/SysMonitor/tree/main)。这些功能不在本次还原的版本中。

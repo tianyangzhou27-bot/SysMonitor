@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md) · [Source guide](src/README.md) · [Features](docs/FEATURES.md) · [Privacy and permissions](docs/PERMISSIONS_AND_PRIVACY.md)
 
+**[Windows x64 installer](https://github.com/tianyangzhou27-bot/SysMonitor/releases/tag/v0.1.0-acrylic)** · [Rebuild the installer](installer/README.md)
+
 SysMonitor displays Windows hardware load, network activity, frame times and performance history in a Chinese-language dashboard and taskbar overlay. It also provides alerts, CSV export and optional sensor integration.
 
 This branch reconstructs the **0.1.0 Windows archive** and its **acrylic window fix**. Use [main](https://github.com/tianyangzhou27-bot/SysMonitor/tree/main) for the newer feature set. The archive predates the local-only switch, Telegram integration and separate process manager on that branch.

@@ -1,0 +1,87 @@
+name: SysMonitor Acrylic Windows release
+
+on:
+  push:
+    branches: [recovery-0.1.0]
+    paths: ['.github/workflows/acrylic-installer.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sysmonitor-v0.1.0-acrylic
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'tianyangzhou27-bot/SysMonitor'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the release commit
+        run: |
+          git init .
+          git remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git fetch --depth 1 origin $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Fetch failed.' }
+          git checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Checkout failed.' }
+      # actions/setup-node v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Restore locked dependencies and Electron
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE -ne 0) { throw 'Electron installation failed.' }
+      - name: Test and build the installer
+        run: |
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'Source tests failed.' }
+          npm run package:acrylic
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
+      - name: Check installation and uninstallation
+        run: ./installer/test-install.ps1
+      - name: Publish executable and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = 'v0.1.0-acrylic'
+          $base = "repos/$env:GITHUB_REPOSITORY"
+          $ref = git ls-remote --tags origin "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect release tag.' }
+          if ($ref -and ($ref -split '\s+')[0] -ne $env:GITHUB_SHA) {
+              throw 'The release tag points to a different commit.'
+          }
+          if (!$ref) {
+              gh api --method POST "$base/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA" --silent
+              if ($LASTEXITCODE -ne 0) { throw 'Cannot create the verified release tag.' }
+          }
+          $exe = 'dist/acrylic-release/SysMonitor-0.1.0-acrylic-setup-x64.exe'
+          $sum = 'dist/acrylic-release/SHA256SUMS.txt'
+          gh release create $tag $exe $sum --repo $env:GITHUB_REPOSITORY --verify-tag --latest=false --title 'SysMonitor 0.1.0 毛玻璃修复版' --notes-file installer/release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }
+
+          $response = gh api "$base/releases/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot verify the published release.' }
+          $release = $response | ConvertFrom-Json
+          if ($release.draft -or $release.tag_name -ne $tag) { throw 'Unexpected release status.' }
+          foreach ($path in @($exe, $sum)) {
+              $file = Get-Item -LiteralPath $path
+              $asset = $release.assets | Where-Object { $_.name -eq $file.Name }
+              if (!$asset -or $asset.state -ne 'uploaded' -or $asset.size -ne $file.Length) {
+                  throw "Incorrect or missing release asset: $($file.Name)"
+              }
+              $digest = 'sha256:' + (Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()
+              if ($asset.digest -and $asset.digest -ne $digest) { throw 'GitHub asset hash differs.' }
+          }
+          Write-Host $release.html_url

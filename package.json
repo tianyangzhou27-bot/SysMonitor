@@ -14,13 +14,16 @@
     "check": "node scripts/build.cjs --check",
     "test": "node --test test/recovery.test.cjs",
     "test:ui": "electron --user-data-dir=out/.ui-test/userData --disable-background-networking test/renderer.cjs",
+    "package:acrylic": "node scripts/package-acrylic.cjs",
     "start": "electron ."
   },
   "dependencies": {
     "systeminformation": "5.33.15"
   },
   "devDependencies": {
-    "electron": "44.8.0"
+    "@electron/asar": "4.3.4",
+    "electron": "44.8.0",
+    "electron-builder": "26.18.0"
   },
   "private": true
 }
