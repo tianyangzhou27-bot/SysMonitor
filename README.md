@@ -1,74 +1,51 @@
-# SysMonitor
+# SysMonitor 0.1.0
 
-[简体中文](README.zh-CN.md) | English
+[简体中文](README.zh-CN.md) · [Source guide](src/README.md) · [Features](docs/FEATURES.md) · [Privacy and permissions](docs/PERMISSIONS_AND_PRIVACY.md)
 
-SysMonitor is a Windows desktop system monitor with a compact taskbar overlay, tray controls, performance history, alerts, and optional fan control. This repository contains an **extracted runnable build** of version 0.1.0 from the supplied Electron application. The original TypeScript/React project, build configuration, and unbundled frontend sources were not present in the supplied package. The files in `out/` are generated JavaScript and CSS, so this is a starting point for source restoration rather than the original development tree.
+SysMonitor displays Windows hardware load, network activity, frame times and performance history in a Chinese-language dashboard and taskbar overlay. It also provides alerts, CSV export and optional sensor integration.
 
-## Features
-
-- Live CPU, GPU, memory, disk, network, power, and hardware information
-- Taskbar overlay and system tray controls
-- Historical metrics and event records in a local SQLite database, with CSV export
-- Threshold alerts and performance diagnosis
-- Optional frame monitoring with Intel PresentMon
-- Optional sensor readings and fan controls through LibreHardwareMonitor
-- Network speed test (uses external test servers)
-
-The current application interface is in **Chinese**. These English instructions explain how to run it; they do not translate the interface.
-
-**Detailed documentation:** [Features and user guide](docs/FEATURES.md) · [Permissions, data and privacy](docs/PERMISSIONS_AND_PRIVACY.md) · [Generated source fragments](recovered-src/README.md). These documents distinguish observed UI behavior from code review and describe the automatic network connections.
+This branch reconstructs the **0.1.0 Windows archive** and its **acrylic window fix**. Use [main](https://github.com/tianyangzhou27-bot/SysMonitor/tree/main) for the newer feature set. The archive predates the local-only switch, Telegram integration and separate process manager on that branch.
 
 ## Requirements and run
 
-- Windows 10/11, 64-bit
-- Node.js 22.12 or newer and npm (or pnpm)
-- Internet access for initial dependency installation
+Use Windows x64, Node.js 22.12+ and npm. From a source ZIP, extract the entire directory and open PowerShell there. To use Git, select this branch explicitly.
 
 ```powershell
-git clone https://github.com/tianyangzhou27-bot/SysMonitor.git
-cd SysMonitor
-npm install
+git clone --branch recovery-0.1.0 --single-branch https://github.com/tianyangzhou27-bot/SysMonitor.git SysMonitor-recovery
+cd SysMonitor-recovery
+```
+
+You can rebuild the JavaScript and run the offline tests with Node alone. No monitoring process starts during these checks.
+
+```powershell
+node scripts/build.cjs
+node --test test/recovery.test.cjs
+```
+
+To launch the desktop application, install dependencies and the matching Electron runtime. The first two steps require internet access.
+
+```powershell
+npm ci
+npx --no-install install-electron
+npm run build
 npm start
 ```
 
-`npm start` launches the extracted application through Electron. No separate build step is needed. To check the extracted JavaScript syntax, run `npm run check`.
+| Build | Command | Result |
+| --- | --- | --- |
+| Archive | `npm run build` | Original five application files in `out/` |
+| Acrylic fix | `npm run build:acrylic` | Same UI with an alternate main window module and a compiled `resources/acrylic-keep.exe` |
 
-With pnpm, use `pnpm install`, then `pnpm exec install-electron` if the Electron executable was not downloaded by the install step, and finally `pnpm start`.
+Run `npm start` after choosing a build. The second target requires the Windows x64 .NET Framework compiler. Rebuilding the archive leaves the helper unused. Both builds write inside this checkout. The development product name is `SysMonitor Recovery` so Electron uses a separate default data directory. Avoid running two copies against the same hardware controls.
 
-An existing packaged Windows copy can be started by running `SysMonitor.exe` in its original directory. Keep the companion files and `resources` folder together. That packaged copy is not included in this repository because it contains the full Electron/Chromium runtime.
+## Before launching
 
-## Optional hardware integrations
+- **Network access is automatic.** This snapshot checks public IP and connectivity. Starting a speed test can transfer substantial data. Read the [network and permissions guide](docs/PERMISSIONS_AND_PRIVACY.md).
+- History is stored in local SQLite by default. Closing the main window normally minimizes to the tray. Use the tray menu to quit.
+- Frame monitoring uses the bundled Intel PresentMon. Additional temperature readings and fan controls use an optional local LibreHardwareMonitor service. Hardware support and permissions vary.
 
-**LibreHardwareMonitor:** For additional temperatures, disk health, memory sensors, and fan controls, start LibreHardwareMonitor as administrator and enable **Options → Remote Web Server → Run**. SysMonitor reads its local server at `http://127.0.0.1:8085`. Some sensors may be unavailable on particular hardware. The app may try to start an existing Windows scheduled task named `LibreHardwareMonitor` if the server is offline; it does not create that task.
+## Source and license
 
-**Fan control:** The default mode hands control to the motherboard BIOS or GPU. Assign fan roles carefully in Settings before selecting automatic or manual control. Do not assign a pump as a normal fan. Hardware support varies; monitor temperatures when testing a new configuration. If control fails to return to firmware, restart LibreHardwareMonitor or the PC.
+The [source tree](src/) contains 83 application regions, the shared runtime and vendor code, HTML, CSS and the optional C# helper. The archive preserved generated JavaScript and module markers. Original TypeScript types, JSX and the frontend development configuration were unavailable. See [how the files were recovered and verified](src/README.md) before editing.
 
-**Frame monitoring:** PresentMon is included under `vendor/PresentMon/`. For frame capture, add your Windows account to the built-in **Performance Log Users** group, then sign out and back in. This administrative command is shown in the app:
-
-```powershell
-Add-LocalGroupMember -SID S-1-5-32-559 -Member "$env:USERDOMAIN\$env:USERNAME"
-```
-
-The default capture mode targets a foreground fullscreen application. Settings can change it to continuous capture.
-
-## Settings, data, and network use
-
-The app stores `settings.json` and `history.db` in Electron's per-user application data directory. History recording is enabled by default and can be disabled or cleared in Settings. Closing the window sends the app to the tray by default; use the tray menu to quit it fully.
-
-The app contacts external endpoints for public IP/connectivity checks and only runs a bandwidth test when you start one. A bandwidth test transfers substantial data. The main process currently references `ip.3322.net`, `myip.ipip.net`, Cloudflare, `api.ipify.org`, and a CentOS mirror; availability can vary by region.
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `out/main/`, `out/preload/`, `out/renderer/` | Extracted Electron application build |
-| `resources/` | PowerShell hardware/network helpers and icon |
-| `vendor/PresentMon/` | Intel PresentMon binary and its license |
-| `recovered-src/` | Generated JavaScript split by the bundle's original module markers; not independent or original TypeScript source |
-| `docs/` | Detailed feature and permissions/privacy guides in English and Chinese |
-
-The memory spoofing script found beside the supplied application was excluded: it changes the displayed total memory to a fixed 64 GB and does not belong in an accurate monitor. The extracted application code reads the actual total memory.
-
-## License and provenance
-
-The SysMonitor application code in this repository is offered under the [MIT License](LICENSE). Bundled third-party software retains its own copyrights and licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The extracted build may not be suitable for further development until the original source project is recovered.
+SysMonitor application code uses the existing [MIT License](LICENSE). Third-party software keeps its own terms. See [notices](THIRD_PARTY_NOTICES.md) and [bundled JavaScript licenses](THIRD_PARTY_LICENSES.txt).

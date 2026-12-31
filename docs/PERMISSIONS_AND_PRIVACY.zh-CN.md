@@ -36,6 +36,6 @@
 
 ## 本地数据管理与安全提示
 
-在 `%APPDATA%` 下查找 `sys-monitor` / `SysMonitor` 对应的 Electron 用户数据目录，可定位 `settings.json`、`history.db` 及 SQLite 的临时文件。实际目录可因系统和安装方式不同而变化。设置页可以关闭历史记录、调整保留期限、清空记录；历史页导出 CSV 时请自行选择安全保存位置。导出的 CSV、数据库以及截图可能含设备型号、进程名、网络信息或代理节点名称，**不要直接上传到公开 issue**。
+在 `%APPDATA%` 下查找 `SysMonitor Recovery`（开发版）或 `SysMonitor`（原版） 对应的 Electron 用户数据目录，可定位 `settings.json`、`history.db` 及 SQLite 的临时文件。实际目录可因系统和安装方式不同而变化。设置页可以关闭历史记录、调整保留期限、清空记录；历史页导出 CSV 时请自行选择安全保存位置。导出的 CSV、数据库以及截图可能含设备型号、进程名、网络信息或代理节点名称，**不要直接上传到公开 issue**。
 
-当前提供的 Windows 可执行文件未见 Authenticode 数字签名。仓库没有提供可从原始 TypeScript/React 工程重现该安装包的完整构建链；`recovered-src/` 是生成代码的拆分片段。请从可信来源取得软件，查看源码并按需限制网络访问。第三方组件见 [声明](../THIRD_PARTY_NOTICES.md)。
+本分支提供[可构建的还原源码](../src/README.md)，不含完整的 Electron 安装程序。第三方组件详见[声明](../THIRD_PARTY_NOTICES.md)。

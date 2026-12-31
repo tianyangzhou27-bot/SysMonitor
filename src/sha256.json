@@ -1,0 +1,24 @@
+{
+  "archive": {
+    "zip": "eb5d77ff81942700f126a70df9c9c5962351cc0b36f5ff8bbf4cb53b35b0ab29",
+    "app.asar": "323ab553f3e51f1493c5a532a3d96cac124ec45dccf8e47656a9e12a1a2faa2a"
+  },
+  "acrylic": {
+    "app.asar": "8eced986f3bdbaa572d0e1fabd5f0cba9c880c53b8103cdf90cc33f99974c765",
+    "resources/acrylic-keep.exe": "a1b5c945325197461730047b9cd966d0662f9d6cf71846ea0bdb2e29e711a547",
+    "out/main/index.js": "93235302f4457887120c1df4296afda16552696b252e8261d4ad344b2fa08ccf"
+  },
+  "files": {
+    "out/main/index.js": "4827e24d4f276e908db18493d9be1ed019084459dc42d26099716ab011612043",
+    "out/preload/index.js": "a94d26f3c56905d3dfd7d717a8df0301d499e6c17d23c1e442480c1832a5e3d2",
+    "out/renderer/assets/index-CzIv0K4n.js": "ba598c7985b297bbe63fa45fda7911f55ec8420ffd9a1cb816b9b7b6a8c78d25",
+    "out/renderer/assets/index-Ehwz5P75.css": "a083d9c311922276da9f53b85cfb80be7473e95ace420fd5c1b56390fcd9d9cb",
+    "out/renderer/index.html": "e598849da5916c69c99368545ae51e1998ca007946b0095b58c64fb1206d2c28",
+    "resources/gpu-nvapi.ps1": "0bfa8704a5b7e838e4747ace302fd94c1fb103133d43fa365c87308364ba9dfa",
+    "resources/pdh-sampler.ps1": "683dda22e4618e5159f26e7b65c05eb035ec08352ed89807885279e1f7fc7847",
+    "resources/net-info.ps1": "c155da14869a3719d7f91e9863e0b9f1b1d2ec3c54febd72a71b1510c86b5b82",
+    "resources/icon.png": "e7489cbc13b11d6a0af6b1d14f42d688bf751058c0588310887ce236997590e5",
+    "vendor/PresentMon/PresentMon.exe": "b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af",
+    "vendor/PresentMon/LICENSE.txt": "4c949341b1893c8c6ad82f7fb4eedf622cd1fd9c22a9af8f19b2dac19d1947b6"
+  }
+}

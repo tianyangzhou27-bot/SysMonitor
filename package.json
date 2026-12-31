@@ -1,21 +1,26 @@
 {
   "name": "sys-monitor",
-  "productName": "SysMonitor",
+  "productName": "SysMonitor Recovery",
   "version": "0.1.0",
-  "description": "Windows desktop system monitor",
+  "description": "SysMonitor 0.1.0 for Windows · recovered archive and acrylic variants",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
   },
   "main": "./out/main/index.js",
   "scripts": {
-    "start": "electron .",
-    "check": "node --check out/main/index.js && node --check out/preload/index.js && node --check out/renderer/assets/index-CzIv0K4n.js"
+    "build": "node scripts/build.cjs",
+    "build:acrylic": "node scripts/build.cjs --acrylic",
+    "check": "node scripts/build.cjs --check",
+    "test": "node --test test/recovery.test.cjs",
+    "test:ui": "electron --user-data-dir=out/.ui-test/userData --disable-background-networking test/renderer.cjs",
+    "start": "electron ."
   },
   "dependencies": {
     "systeminformation": "5.33.15"
   },
   "devDependencies": {
     "electron": "44.8.0"
-  }
+  },
+  "private": true
 }

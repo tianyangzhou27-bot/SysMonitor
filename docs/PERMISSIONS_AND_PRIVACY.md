@@ -36,6 +36,6 @@ Our targeted review of the committed application code did not identify a separat
 
 ## Managing local data and trust
 
-Look under `%APPDATA%` for the Electron user data folder corresponding to `sys-monitor` / `SysMonitor` to locate `settings.json`, `history.db` and SQLite temporary files. The exact folder may vary by installation. Settings can disable history, adjust retention and clear records. Choose a safe destination for exported CSV. CSV files, database copies and screenshots may contain hardware models, process names, network details or proxy node names; **do not post them to public issues without review**.
+Look under `%APPDATA%` for the Electron user data folder corresponding to `SysMonitor Recovery` (development) or `SysMonitor` (original) to locate `settings.json`, `history.db` and SQLite temporary files. The exact folder may vary by installation. Settings can disable history, adjust retention and clear records. Choose a safe destination for exported CSV. CSV files, database copies and screenshots may contain hardware models, process names, network details or proxy node names; **do not post them to public issues without review**.
 
-The supplied Windows executable has no observed Authenticode signature. The repository does not contain a complete, reproducible build chain from the original TypeScript/React project; `recovered-src/` consists of split generated-code fragments. Obtain binaries from a source you trust, inspect the code and restrict network access if needed. See [third-party notices](../THIRD_PARTY_NOTICES.md).
+This branch contains [reconstructed application source](../src/README.md). It omits the full Electron installer. See [third-party notices](../THIRD_PARTY_NOTICES.md).

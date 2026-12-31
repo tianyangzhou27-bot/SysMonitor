@@ -40,4 +40,4 @@ The interface itself is currently in Chinese. Available sensors and details depe
 
 ## Verification scope
 
-We inspected the existing Windows instance's main window, Settings and History without changing settings, activating fan control, running a bandwidth test, exporting personal data or publishing screenshots with real device information. Windows Sandbox, Hyper-V VM and Docker were unavailable in the current environment, so there was no separate VM run. Other details come from reviewing the committed generated code and PowerShell helpers. This is not a complete security audit. See the [source provenance note](../recovered-src/README.md) for the missing original project.
+The preceding interface observations come from the historical feature guide. This reconstruction also passed isolated dashboard and taskbar loading tests with simulated inputs. The tests used no live collectors or hardware controls. See the [source and verification guide](../src/README.md).

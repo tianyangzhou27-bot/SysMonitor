@@ -1,0 +1,4 @@
+# Preserve source bytes, including the mixed line endings from the ASAR.
+* -text
+*.png binary
+*.exe binary
