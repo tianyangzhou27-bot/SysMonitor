@@ -19,13 +19,18 @@ $registrations = @(Get-AcrylicInstall)
 if ($registrations.Count -ne 1 -or $registrations[0].DisplayVersion -ne '0.1.0') {
     throw 'Expected one per-user uninstall entry for version 0.1.0.'
 }
-$installed = [IO.Path]::GetFullPath($registrations[0].InstallLocation)
+$quietCommand = $registrations[0].QuietUninstallString
+if ($quietCommand -notmatch '^"(?<exe>[^"]+)" /currentuser /S$') {
+    throw 'The uninstall entry does not contain the expected per-user command.'
+}
+$uninstaller = [IO.Path]::GetFullPath($Matches['exe'])
+$installed = [IO.Path]::GetDirectoryName($uninstaller)
 $userRoot = [IO.Path]::GetFullPath($env:LOCALAPPDATA).TrimEnd('\') + '\'
-if (!$installed.StartsWith($userRoot, [StringComparison]::OrdinalIgnoreCase)) {
+if (!$installed.StartsWith($userRoot, [StringComparison]::OrdinalIgnoreCase) -or
+    [IO.Path]::GetFileName($uninstaller) -ne 'Uninstall SysMonitor Acrylic.exe') {
     throw 'Setup installed outside the per-user program directory.'
 }
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'SysMonitor Acrylic.lnk'
-$uninstaller = Join-Path $installed 'Uninstall SysMonitor Acrylic.exe'
 try {
     $unpacked = Join-Path $dist 'win-unpacked'
     foreach ($file in @('SysMonitor-Acrylic.exe', 'resources/app.asar', 'resources/acrylic-keep.exe', 'resources/PresentMon.exe')) {
@@ -44,7 +49,7 @@ try {
     Write-Host 'Silent setup, per-user registration, application files, and Start menu shortcut verified.'
 }
 finally {
-    $result = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru -WindowStyle Hidden
+    $result = Start-Process -FilePath $uninstaller -ArgumentList '/currentuser', '/S' -Wait -PassThru -WindowStyle Hidden
     if ($result.ExitCode -ne 0) { throw "Uninstall returned $($result.ExitCode)." }
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
         if (!(Test-Path -LiteralPath $installed) -and !(Test-Path -LiteralPath $shortcut) -and !(Get-AcrylicInstall)) { break }

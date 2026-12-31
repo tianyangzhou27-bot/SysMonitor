@@ -3,7 +3,7 @@ name: SysMonitor Acrylic Windows release
 on:
   push:
     branches: [recovery-0.1.0]
-    paths: ['.github/workflows/acrylic-installer.yml']
+    paths: ['.github/workflows/acrylic-installer.yml', 'installer/test-install.ps1']
 
 permissions:
   contents: read
