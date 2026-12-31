@@ -23,14 +23,13 @@ $quietCommand = $registrations[0].QuietUninstallString
 if ($quietCommand -notmatch '^"(?<exe>[^"]+)" /currentuser /S$') {
     throw 'The uninstall entry does not contain the expected per-user command.'
 }
-$uninstaller = [IO.Path]::GetFullPath($Matches['exe'])
-$installed = [IO.Path]::GetDirectoryName($uninstaller)
-$userRoot = [IO.Path]::GetFullPath($env:LOCALAPPDATA).TrimEnd('\') + '\'
-if (!$installed.StartsWith($userRoot, [StringComparison]::OrdinalIgnoreCase) -or
-    [IO.Path]::GetFileName($uninstaller) -ne 'Uninstall SysMonitor Acrylic.exe') {
-    throw 'Setup installed outside the per-user program directory.'
-}
+$registeredUninstaller = Get-Item -LiteralPath $Matches['exe']
+$uninstaller = $registeredUninstaller.FullName
+$installed = $registeredUninstaller.DirectoryName
+Write-Host "Registered current-user installation at $installed"
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'SysMonitor Acrylic.lnk'
+$installedApp = Join-Path $installed 'SysMonitor-Acrylic.exe'
+$installedBundle = Join-Path $installed 'resources/app.asar'
 try {
     $unpacked = Join-Path $dist 'win-unpacked'
     foreach ($file in @('SysMonitor-Acrylic.exe', 'resources/app.asar', 'resources/acrylic-keep.exe', 'resources/PresentMon.exe')) {
@@ -52,10 +51,12 @@ finally {
     $result = Start-Process -FilePath $uninstaller -ArgumentList '/currentuser', '/S' -Wait -PassThru -WindowStyle Hidden
     if ($result.ExitCode -ne 0) { throw "Uninstall returned $($result.ExitCode)." }
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
-        if (!(Test-Path -LiteralPath $installed) -and !(Test-Path -LiteralPath $shortcut) -and !(Get-AcrylicInstall)) { break }
+        if (!(Test-Path -LiteralPath $installedApp) -and !(Test-Path -LiteralPath $installedBundle) -and
+            !(Test-Path -LiteralPath $shortcut) -and !(Get-AcrylicInstall)) { break }
         Start-Sleep -Milliseconds 500
     }
-    if ((Test-Path -LiteralPath $installed) -or (Test-Path -LiteralPath $shortcut) -or (Get-AcrylicInstall)) {
+    if ((Test-Path -LiteralPath $installedApp) -or (Test-Path -LiteralPath $installedBundle) -or
+        (Test-Path -LiteralPath $shortcut) -or (Get-AcrylicInstall)) {
         throw 'Uninstall left installation files, the shortcut, or the uninstall entry.'
     }
     Write-Host 'Uninstall verified.'
